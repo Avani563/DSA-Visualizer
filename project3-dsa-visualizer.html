@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Visualizer — Data Structures & Algorithms</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f17;
+    --surface: #16162a;
+    --card: #1c1c35;
+    --accent: #7c3aed;
+    --accent2: #a855f7;
+    --cyan: #22d3ee;
+    --green: #4ade80;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: #2d2d4e;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Outfit',sans-serif; min-height:100vh; }
+
+  header {
+    background:var(--surface); border-bottom:1px solid var(--border);
+    padding:20px 40px; display:flex; align-items:center; justify-content:space-between;
+  }
+  .logo { font-family:'JetBrains Mono',monospace; font-size:1.3rem; font-weight:700; }
+  .logo span { color:var(--accent2); }
+  .logo em { color:var(--cyan); font-style:normal; }
+  .complexity-badge {
+    background:rgba(124,58,237,.15); border:1px solid rgba(124,58,237,.4);
+    padding:5px 14px; border-radius:6px; font-size:.78rem; color:var(--accent2);
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  .container { display:grid; grid-template-columns:260px 1fr; min-height:calc(100vh - 65px); }
+
+  /* SIDEBAR */
+  .sidebar {
+    background:var(--surface); border-right:1px solid var(--border); padding:24px 16px;
+  }
+  .sidebar-section { margin-bottom:24px; }
+  .sidebar-section-title {
+    font-size:.7rem; text-transform:uppercase; letter-spacing:1.5px; color:var(--muted);
+    margin-bottom:10px; padding-left:12px;
+  }
+  .ds-btn {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:9px 14px; border-radius:8px; cursor:pointer; font-size:.88rem;
+    transition:all .2s; color:var(--muted); border:1px solid transparent;
+  }
+  .ds-btn:hover { background:rgba(124,58,237,.1); color:var(--text); }
+  .ds-btn.active {
+    background:rgba(124,58,237,.2); color:var(--accent2); border-color:rgba(124,58,237,.4);
+  }
+  .ds-tag {
+    font-size:.62rem; background:rgba(34,211,238,.1); color:var(--cyan);
+    padding:2px 7px; border-radius:4px; font-family:'JetBrains Mono',monospace;
+  }
+
+  /* MAIN */
+  .main { padding:30px; }
+  .main-header { margin-bottom:24px; }
+  .main-header h2 { font-size:1.6rem; font-weight:700; margin-bottom:6px; }
+  .main-header p { color:var(--muted); font-size:.9rem; }
+
+  /* CONTROLS */
+  .controls {
+    display:flex; gap:12px; align-items:center; background:var(--card);
+    border:1px solid var(--border); border-radius:12px; padding:16px 20px;
+    margin-bottom:24px; flex-wrap:wrap;
+  }
+  .ctrl-input {
+    background:var(--surface); border:1px solid var(--border); color:var(--text);
+    padding:8px 14px; border-radius:8px; font-family:'JetBrains Mono',monospace;
+    font-size:.85rem; width:120px; outline:none; transition:border-color .2s;
+  }
+  .ctrl-input:focus { border-color:var(--accent); }
+  .ctrl-btn {
+    background:var(--accent); color:#fff; border:none; padding:9px 22px;
+    border-radius:8px; font-weight:600; cursor:pointer; font-size:.85rem;
+    transition:all .2s; font-family:'Outfit',sans-serif;
+  }
+  .ctrl-btn:hover { background:var(--accent2); transform:translateY(-1px); }
+  .ctrl-btn.secondary {
+    background:var(--card); color:var(--text); border:1px solid var(--border);
+  }
+  .ctrl-btn.secondary:hover { border-color:var(--accent); color:var(--accent2); }
+  .ctrl-btn.danger { background:rgba(248,113,113,.15); color:var(--red); border:1px solid rgba(248,113,113,.3); }
+  .speed-label { font-size:.78rem; color:var(--muted); }
+  input[type=range] { accent-color:var(--accent); }
+
+  /* VISUALIZATION AREA */
+  .viz-area {
+    background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:30px; min-height:300px; margin-bottom:20px; position:relative;
+    overflow:hidden;
+  }
+
+  /* ARRAY BARS */
+  .array-viz { display:flex; align-items:flex-end; gap:6px; height:220px; justify-content:center; }
+  .bar {
+    background:linear-gradient(to top, var(--accent), var(--accent2));
+    border-radius:4px 4px 0 0; min-width:30px; flex:1; max-width:60px;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding-top:6px; font-family:'JetBrains Mono',monospace; font-size:.7rem;
+    color:rgba(255,255,255,.8); transition:all .3s;
+    box-shadow:0 0 12px rgba(168,85,247,.3);
+  }
+  .bar.comparing { background:linear-gradient(to top, var(--yellow), #f59e0b); box-shadow:0 0 16px rgba(251,191,36,.5); }
+  .bar.swapping { background:linear-gradient(to top, var(--red), #ef4444); box-shadow:0 0 16px rgba(248,113,113,.6); }
+  .bar.sorted { background:linear-gradient(to top, var(--green), #22c55e); box-shadow:0 0 16px rgba(74,222,128,.4); }
+
+  /* LINKED LIST */
+  .ll-viz { display:flex; align-items:center; gap:0; flex-wrap:wrap; gap-y:20px; padding:20px 0; }
+  .ll-node {
+    display:flex; align-items:center; animation:slideIn .4s both;
+  }
+  .ll-box {
+    background:var(--surface); border:2px solid var(--accent);
+    border-radius:8px; padding:12px 18px; text-align:center; min-width:60px;
+    font-family:'JetBrains Mono',monospace; font-weight:700;
+    box-shadow:0 0 14px rgba(124,58,237,.3); color:var(--accent2);
+  }
+  .ll-box.head { border-color:var(--cyan); color:var(--cyan); box-shadow:0 0 14px rgba(34,211,238,.3); }
+  .ll-box.tail { border-color:var(--green); color:var(--green); box-shadow:0 0 14px rgba(74,222,128,.3); }
+  .ll-arrow { color:var(--muted); font-size:1.4rem; margin:0 4px; }
+  .ll-null { color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:.9rem; margin-left:8px; }
+
+  /* BST */
+  .bst-canvas { display:block; }
+
+  /* STACK / QUEUE */
+  .stack-viz { display:flex; flex-direction:column-reverse; gap:6px; width:120px; margin:0 auto; }
+  .stack-item {
+    background:var(--surface); border:2px solid var(--accent); border-radius:8px;
+    padding:10px 18px; text-align:center; font-family:'JetBrains Mono',monospace;
+    font-weight:700; color:var(--accent2); animation:slideIn .3s both;
+    box-shadow:0 0 10px rgba(124,58,237,.2);
+  }
+  .stack-item:last-child { border-color:var(--cyan); color:var(--cyan); }
+  .queue-viz { display:flex; gap:6px; justify-content:center; align-items:center; flex-wrap:wrap; }
+
+  /* LOG */
+  .log-area {
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px 20px; font-family:'JetBrains Mono',monospace; font-size:.78rem;
+    max-height:120px; overflow-y:auto; color:var(--muted);
+  }
+  .log-area::-webkit-scrollbar { width:3px; }
+  .log-area::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+  .log-line { margin-bottom:4px; }
+  .log-line span { color:var(--cyan); }
+
+  /* TABS */
+  .tabs { display:flex; gap:0; margin-bottom:24px; background:var(--card); border-radius:10px; padding:4px; border:1px solid var(--border); width:fit-content; }
+  .tab {
+    padding:8px 20px; border-radius:7px; cursor:pointer; font-size:.85rem;
+    font-weight:600; color:var(--muted); transition:all .2s;
+  }
+  .tab.active { background:var(--accent); color:#fff; }
+
+  @keyframes slideIn { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">DSA<span>Viz</span>.<em>py</em></div>
+  <div class="complexity-badge">Big-O Complexity Visualizer</div>
+</header>
+
+<div class="container">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Sorting Algorithms</div>
+      <div class="ds-btn active" onclick="selectDS('bubble')">Bubble Sort <span class="ds-tag">O(n²)</span></div>
+      <div class="ds-btn" onclick="selectDS('merge')">Merge Sort <span class="ds-tag">O(n log n)</span></div>
+      <div class="ds-btn" onclick="selectDS('quick')">Quick Sort <span class="ds-tag">O(n log n)</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Data Structures</div>
+      <div class="ds-btn" onclick="selectDS('ll')">Linked List <span class="ds-tag">O(n)</span></div>
+      <div class="ds-btn" onclick="selectDS('stack')">Stack <span class="ds-tag">O(1)</span></div>
+      <div class="ds-btn" onclick="selectDS('queue')">Queue <span class="ds-tag">O(1)</span></div>
+      <div class="ds-btn" onclick="selectDS('bst')">Binary Search Tree <span class="ds-tag">O(log n)</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Searching</div>
+      <div class="ds-btn" onclick="selectDS('binary')">Binary Search <span class="ds-tag">O(log n)</span></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="main-header">
+      <h2 id="ds-title">Bubble Sort Visualizer</h2>
+      <p id="ds-desc">Step through how Bubble Sort compares and swaps adjacent elements to sort an array.</p>
+    </div>
+
+    <div class="controls" id="controls">
+      <input class="ctrl-input" id="input-val" type="number" placeholder="Enter value" min="1" max="100">
+      <button class="ctrl-btn" id="main-action" onclick="mainAction()">▶ Sort</button>
+      <button class="ctrl-btn secondary" onclick="generateArray()">⟳ Randomize</button>
+      <button class="ctrl-btn danger" onclick="clearDS()">✕ Clear</button>
+      <span class="speed-label">Speed:</span>
+      <input type="range" id="speed" min="50" max="1000" value="400" style="width:100px">
+    </div>
+
+    <div class="viz-area" id="viz-area">
+      <div class="array-viz" id="array-viz"></div>
+    </div>
+
+    <div class="log-area" id="log-area">
+      <div class="log-line">→ Ready. Press <span>Randomize</span> or <span>Sort</span> to begin.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentDS = 'bubble';
+let arr = [];
+let isRunning = false;
+let ll = [];
+let stack = [];
+let queue = [];
+let bst = [];
+
+const titles = {
+  bubble:'Bubble Sort Visualizer', merge:'Merge Sort Visualizer', quick:'Quick Sort Visualizer',
+  ll:'Linked List Visualizer', stack:'Stack Visualizer', queue:'Queue Visualizer',
+  bst:'Binary Search Tree', binary:'Binary Search Visualizer'
+};
+const descs = {
+  bubble:'Compares adjacent elements and swaps them if out of order. O(n²) time complexity.',
+  merge:'Divides array in half, recursively sorts, then merges. O(n log n) guaranteed.',
+  quick:'Picks a pivot and partitions — fast in practice. O(n log n) average, O(n²) worst.',
+  ll:'A chain of nodes where each node points to the next. O(1) insert at head/tail.',
+  stack:'LIFO — Last In, First Out. Push to top, pop from top. O(1) operations.',
+  queue:'FIFO — First In, First Out. Enqueue at back, dequeue from front.',
+  bst:'Each node: left < node < right. O(log n) search on balanced tree.',
+  binary:'Search sorted array by halving search range each step. O(log n).'
+};
+
+function selectDS(ds) {
+  currentDS = ds;
+  document.querySelectorAll('.ds-btn').forEach(b => b.classList.remove('active'));
+  event.target.closest('.ds-btn').classList.add('active');
+  document.getElementById('ds-title').textContent = titles[ds];
+  document.getElementById('ds-desc').textContent = descs[ds];
+  document.getElementById('main-action').textContent =
+    ['ll','stack','queue','bst'].includes(ds) ? '+ Add' : '▶ Sort';
+  clearDS();
+}
+
+function log(msg) {
+  const la = document.getElementById('log-area');
+  const d = document.createElement('div');
+  d.className = 'log-line';
+  d.innerHTML = '→ ' + msg;
+  la.appendChild(d); la.scrollTop = la.scrollHeight;
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function getSpeed() { return 1050 - parseInt(document.getElementById('speed').value); }
+
+function generateArray() {
+  arr = Array.from({length:14}, () => Math.floor(Math.random()*90)+10);
+  renderBars(arr, []);
+  log('Generated random array: [' + arr.join(', ') + ']');
+}
+
+function renderBars(data, states={}) {
+  const viz = document.getElementById('array-viz');
+  const maxH = 200, maxV = Math.max(...data);
+  viz.innerHTML = data.map((v,i) => {
+    const h = Math.round((v/maxV)*maxH);
+    const cls = states[i] || '';
+    return `<div class="bar ${cls}" style="height:${h}px">${v}</div>`;
+  }).join('');
+}
+
+async function bubbleSort() {
+  let a = [...arr];
+  isRunning = true;
+  for (let i=0; i<a.length-1; i++) {
+    for (let j=0; j<a.length-1-i; j++) {
+      renderBars(a, {[j]:'comparing',[j+1]:'comparing'});
+      log(`Comparing <span>${a[j]}</span> and <span>${a[j+1]}</span>`);
+      await sleep(getSpeed());
+      if (a[j] > a[j+1]) {
+        [a[j], a[j+1]] = [a[j+1], a[j]];
+        renderBars(a, {[j]:'swapping',[j+1]:'swapping'});
+        log(`Swapped → ${a[j]}, ${a[j+1]}`);
+        await sleep(getSpeed()*0.7);
+      }
+    }
+    const sortedStates = {};
+    for (let k=a.length-1-i; k<a.length; k++) sortedStates[k]='sorted';
+    renderBars(a, sortedStates);
+  }
+  const allSorted = {};
+  a.forEach((_,i) => allSorted[i]='sorted');
+  renderBars(a, allSorted);
+  log('✓ Sort complete! Final: [' + a.join(', ') + ']');
+  isRunning = false;
+}
+
+function mainAction() {
+  const val = parseInt(document.getElementById('input-val').value);
+  if (['bubble','merge','quick'].includes(currentDS)) {
+    if (!arr.length) generateArray();
+    if (!isRunning) bubbleSort();
+  } else if (currentDS === 'll') {
+    if (!isNaN(val)) { ll.push(val); renderLL(); log(`Added node <span>${val}</span> to linked list`); }
+  } else if (currentDS === 'stack') {
+    if (!isNaN(val)) { stack.push(val); renderStack(); log(`Pushed <span>${val}</span> onto stack`); }
+  } else if (currentDS === 'queue') {
+    if (!isNaN(val)) { queue.push(val); renderQueue(); log(`Enqueued <span>${val}</span>`); }
+  } else if (currentDS === 'bst') {
+    if (!isNaN(val)) { bst.push(val); renderBST(); log(`Inserted <span>${val}</span> into BST`); }
+  } else if (currentDS === 'binary') {
+    if (!arr.length) { arr = Array.from({length:12},(_,i)=>(i+1)*7); }
+    binarySearch(val);
+  }
+}
+
+function renderLL() {
+  const viz = document.getElementById('viz-area');
+  viz.innerHTML = '<div class="ll-viz" id="ll-viz"></div>';
+  const container = document.getElementById('ll-viz');
+  ll.forEach((v,i) => {
+    const node = document.createElement('div');
+    node.className = 'll-node';
+    const cls = i===0?'head':i===ll.length-1?'tail':'';
+    node.innerHTML = `<div class="ll-box ${cls}">${v}${i===0?'<br><small style="font-size:.6rem;opacity:.6">HEAD</small>':i===ll.length-1?'<br><small style="font-size:.6rem;opacity:.6">TAIL</small>':''}</div>`;
+    if (i < ll.length-1) node.innerHTML += '<span class="ll-arrow">→</span>';
+    container.appendChild(node);
+  });
+  if (ll.length) container.innerHTML += '<span class="ll-null">→ NULL</span>';
+}
+
+function renderStack() {
+  const viz = document.getElementById('viz-area');
+  viz.innerHTML = `<div style="text-align:center"><div style="font-size:.7rem;color:var(--cyan);margin-bottom:8px;font-family:'JetBrains Mono',monospace">← TOP</div><div class="stack-viz" id="stack-viz"></div><div style="font-size:.7rem;color:var(--muted);margin-top:8px;font-family:'JetBrains Mono',monospace">BOTTOM →</div></div>`;
+  const sv = document.getElementById('stack-viz');
+  stack.forEach((v,i) => { sv.innerHTML += `<div class="stack-item" style="animation-delay:${i*.05}s">${v}</div>`; });
+}
+
+function renderQueue() {
+  const viz = document.getElementById('viz-area');
+  viz.innerHTML = `<div style="text-align:center"><div style="font-size:.7rem;color:var(--cyan);margin-bottom:12px;font-family:'JetBrains Mono',monospace">FRONT (dequeue) ← [ queue ] ← BACK (enqueue)</div><div class="queue-viz" id="queue-viz"></div></div>`;
+  const qv = document.getElementById('queue-viz');
+  queue.forEach((v,i) => { qv.innerHTML += `<div class="stack-item" style="animation-delay:${i*.05}s">${v}</div>${i<queue.length-1?'<span style="color:var(--muted)">←</span>':''}`; });
+}
+
+function renderBST() {
+  const viz = document.getElementById('viz-area');
+  viz.innerHTML = '<canvas class="bst-canvas" id="bst-c" width="700" height="240"></canvas>';
+  const canvas = document.getElementById('bst-c');
+  const ctx = canvas.getContext('2d');
+  canvas.width = viz.clientWidth - 60;
+
+  // Build BST
+  class Node { constructor(v) { this.v=v; this.l=null; this.r=null; } }
+  let root = null;
+  function insert(node, v) {
+    if (!node) return new Node(v);
+    if (v < node.v) node.l = insert(node.l, v);
+    else node.r = insert(node.r, v);
+    return node;
+  }
+  bst.forEach(v => root = insert(root, v));
+
+  function draw(node, x, y, spread) {
+    if (!node) return;
+    ctx.strokeStyle = 'rgba(124,58,237,0.5)'; ctx.lineWidth = 1.5;
+    if (node.l) {
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-spread,y+60); ctx.stroke();
+      draw(node.l, x-spread, y+60, spread*0.55);
+    }
+    if (node.r) {
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+spread,y+60); ctx.stroke();
+      draw(node.r, x+spread, y+60, spread*0.55);
+    }
+    ctx.beginPath(); ctx.arc(x, y, 18, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(124,58,237,0.3)'; ctx.strokeStyle = '#a855f7'; ctx.lineWidth=2;
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px JetBrains Mono'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(node.v, x, y);
+  }
+  if (root) draw(root, canvas.width/2, 30, canvas.width/5);
+}
+
+async function binarySearch(target) {
+  const sorted = [...arr].sort((a,b)=>a-b);
+  let lo=0, hi=sorted.length-1;
+  log(`Binary searching for <span>${target}</span> in [${sorted.join(', ')}]`);
+  while (lo<=hi) {
+    const mid = Math.floor((lo+hi)/2);
+    const states = {};
+    for(let k=lo;k<=hi;k++) states[k]='comparing';
+    states[mid]='swapping';
+    renderBars(sorted, states);
+    await sleep(getSpeed());
+    log(`lo=${lo}, hi=${hi}, mid=${mid} → value=${sorted[mid]}`);
+    if (sorted[mid]===target) {
+      const found = {}; found[mid]='sorted';
+      renderBars(sorted, found);
+      log(`✓ Found <span>${target}</span> at index ${mid}`); return;
+    } else if (sorted[mid]<target) { lo=mid+1; log(`${sorted[mid]} < ${target} → search right`); }
+    else { hi=mid-1; log(`${sorted[mid]} > ${target} → search left`); }
+  }
+  log(`✗ <span>${target}</span> not found`);
+}
+
+function clearDS() {
+  arr=[]; ll=[]; stack=[]; queue=[]; bst=[];
+  const viz = document.getElementById('viz-area');
+  if (['bubble','merge','quick','binary'].includes(currentDS)) {
+    viz.innerHTML = '<div class="array-viz" id="array-viz"></div>';
+  } else {
+    viz.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:.85rem">Enter values and click Add →</div>`;
+  }
+  document.getElementById('log-area').innerHTML = '<div class="log-line">→ Cleared. Ready for new input.</div>';
+}
+
+// Init
+generateArray();
+</script>
+</body>
+</html>
